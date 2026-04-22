@@ -1,0 +1,111 @@
+:root {
+    --bg-color: #000;
+    --card-bg: #050005;
+    --card-border: #200030;
+    --text-main: #e2e8f0;
+    --accent: #800080;
+    --green: #00ff88;
+    --red: #8b0000;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+::-webkit-scrollbar { display: none; }
+
+body { 
+    font-family: 'Inter', sans-serif; 
+    background: var(--bg-color); 
+    color: var(--text-main); 
+    margin: 0; 
+    padding-bottom: 30px; 
+    overflow-x: hidden; 
+}
+
+.wallet-icon-btn { background: none; border: none; cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; transition: 0.3s; }
+.ticker-wrap { width: 100%; overflow: hidden; background: #1a0025; padding: 5px 0; border-bottom: 1px solid var(--accent); }
+.ticker { display: inline-block; white-space: nowrap; animation: ticker 30s linear infinite; color: var(--green); font-size: 0.75rem; font-weight: 900; }
+@keyframes ticker { 0% { transform: translate3d(100%, 0, 0); } 100% { transform: translate3d(-100%, 0, 0); } }
+
+.container { max-width: 1400px; margin: 0 auto; padding: 15px; }
+header h1 { font-weight: 900; border-left: 5px solid var(--accent); padding-left: 15px; font-size: 1.5rem; }
+header h1 span { color: var(--accent); font-weight: 400; font-size: 0.9rem; }
+
+.progress-bar-bg { width: 100%; height: 10px; background: #111; border-radius: 5px; overflow: hidden; border: 1px solid #222; }
+.progress-bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); transition: width 0.5s ease; }
+
+.grid-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; margin-bottom: 25px; }
+.card { background: var(--card-bg); padding: 15px; border-radius: 15px; border: 1px solid var(--card-border); }
+.card h3 { font-size: 0.7rem; margin-top: 0; color: #888; text-transform: uppercase; font-weight: 900; }
+.value { font-size: 1.1rem; font-weight: 900; color: #fff; }
+
+.main-layout { display: grid; grid-template-columns: 1fr 320px; gap: 20px; }
+
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.calendar-grid-header { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 0.6rem; color: #444; margin-bottom: 8px; font-weight: 900; text-transform: uppercase; }
+
+#monthDisplay { font-weight: 900; text-transform: capitalize; color: #fff; font-size: 1.2rem; cursor: pointer; }
+
+.profit-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 900;
+    border: 1px solid;
+    background: transparent;
+    display: inline-block;
+}
+
+.profit-pos { border-color: var(--green); color: var(--green); }
+.profit-neg { border-color: var(--red); color: var(--red); }
+.profit-neu { border-color: #fff; color: #fff; }
+
+.day-cell { 
+    min-height: 80px; 
+    background: #070007; 
+    border: 1px solid #1a001a; 
+    padding: 10px; 
+    border-radius: 6px; 
+    cursor: pointer; 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    justify-content: center; 
+    text-align: center;
+    position: relative;
+}
+
+.day-cell small { position: absolute; top: 5px; left: 8px; font-size: 0.6rem; color: #444; }
+.day-value { font-weight: 900; font-size: 0.85rem; margin-top: 5px; }
+
+.day-cell.gain { border: 1px solid var(--green); background: rgba(0, 255, 136, 0.05); }
+.day-cell.loss { border: 1px solid var(--red); background: rgba(139, 0, 0, 0.1); }
+
+.emotion-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.7rem; }
+.emotion-table th, .emotion-table td { padding: 10px; border-bottom: 1px solid #1a001a; text-align: left; }
+.heatmap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.hour-cell { background: #0a000a; border: 1px solid #1a001a; padding: 8px; border-radius: 6px; text-align: center; }
+
+.modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(8px); }
+.modal-content { margin: 2% auto; padding: 20px; background: #0a000a; border: 1px solid var(--accent); border-radius: 15px; position: relative; }
+.close { position: absolute; right: 15px; top: 10px; font-size: 24px; cursor: pointer; color: var(--accent); z-index: 10; }
+
+.add-wallet-btn {
+    position: absolute;
+    left: 20px;
+    top: 10px;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--green);
+    cursor: pointer;
+    transition: 0.3s;
+    line-height: 1;
+    z-index: 10;
+}
+.add-wallet-btn:hover { transform: scale(1.2); text-shadow: 0 0 10px var(--green); }
+
+#modalTradeForm input, #modalTradeForm select, .custom-select-date { width: 100%; margin-bottom: 8px; background: #000; border: 1px solid #222; color: #fff; padding: 10px; border-radius: 6px; font-size: 0.8rem; }
+.btn { width: 100%; padding: 12px; border-radius: 8px; border: none; cursor: pointer; font-weight: 900; text-transform: uppercase; font-size: 0.75rem; transition: 0.3s; }
+.btn-submit { background: #fff; color: #000; }
+.btn-small { background: #1a001a; color: #ccc; border: 1px solid #330033; padding: 8px; border-radius: 6px; font-size: 0.6rem; font-weight: 900; }
+.btn-action-red { background: var(--red) !important; color: #fff !important; }
+
+@media (max-width: 992px) { .main-layout { grid-template-columns: 1fr; } }

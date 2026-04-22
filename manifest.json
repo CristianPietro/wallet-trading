@@ -1,0 +1,17 @@
+{
+  "short_name": "Wallet",
+  "name": "WALLET - Performance & Analytics Pro",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "index.html",
+  "background_color": "#050005",
+  "display": "standalone",
+  "theme_color": "#800080",
+  "description": "Sistema de Gestão de Trades e Performance - Pedro Louro Bisnaga"
+}
