@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>WALLET - Performance & Analytics Pro</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#800080">
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        .menu-btn { background: none; border: none; cursor: pointer; padding: 10px; z-index: 1001; }
+        .side-menu { position: fixed; top: 0; right: -280px; width: 280px; height: 100%; background: #0a000a; border-left: 1px solid #330033; transition: 0.3s; z-index: 1000; padding: 80px 20px; box-shadow: -10px 0 30px rgba(0,0,0,0.5); }
+        .side-menu.active { right: 0; }
+        .menu-item { display: flex; align-items: center; gap: 15px; padding: 15px; color: #fff; text-decoration: none; font-weight: 700; border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; }
+        .menu-item:hover { background: rgba(128, 0, 128, 0.2); color: var(--accent); }
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; max-height: 70vh; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; }
+        .gallery-grid::-webkit-scrollbar { display: none; }
+        .gallery-item { aspect-ratio: 16/9; background: #111; border-radius: 8px; overflow: hidden; border: 1px solid #222; cursor: pointer; }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+        #modalBody { max-height: 250px; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; }
+        #modalBody::-webkit-scrollbar { display: none; }
+        .modal-content { max-height: 90vh; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; }
+        .modal-content::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="economicTicker" class="ticker-wrap">
+    <div class="ticker">
+        <span class="ticker-item">⚠️ ATENÇÃO: Verifique o Calendário Econômico antes de operar! | PAYROLL: 1ª Sexta do Mês | FOMC: Juros EUA | CPI: Inflação</span>
+    </div>
+</div>
+
+<nav id="sideMenu" class="side-menu">
+    <div class="menu-item" onclick="toggleMenu(); openWalletModal();">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"></path><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"></path><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"></path></svg>
+        Minhas Carteiras
+    </div>
+    <div class="menu-item" onclick="toggleMenu(); openGalleryModal();">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+        Galeria de Trades
+    </div>
+</nav>
+
+<div class="container">
+    <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h1 style="margin-bottom: 0;">WALLET <span>| Trading Intelligence</span></h1>
+        <button class="menu-btn" onclick="toggleMenu()">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+        </button>
+    </header>
+
+    <div id="insightPanel" class="card" style="margin-bottom: 25px; border: 1px solid #333; background: linear-gradient(90deg, #050005 0%, #100010 100%);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 20px;">
+            <div style="flex: 1; min-width: 250px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <h3 style="color: var(--accent); margin: 0; font-size: 0.9rem;">
+                        Meta Mensal: <span id="monthlyGoalText" class="editable-click" onclick="openGoalModal()">R$ 5.000,00</span>
+                    </h3>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <span style="font-size: 0.7rem; color: #666;">Progresso do Objetivo</span>
+                    <span id="goalPercent" style="color: var(--green); font-weight: 900; font-size: 0.8rem;">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="goalProgressBar" class="progress-bar-fill"></div>
+                </div>
+                <p id="momStatus" style="font-size: 0.75rem; color: #888; margin-top: 10px;">Calculando evolução...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-stats">
+        <div class="card"><h3>Total Lucros R$ (+)</h3><div id="totalGains" class="value" style="color: var(--green);">R$ 0,00</div></div>
+        <div class="card"><h3>Total Prejuízos R$ (-)</h3><div id="totalLosses" class="value" style="color: var(--red);">R$ 0,00</div></div>
+        <div class="card"><h3>Total Lucro USD ($)</h3><div id="totalGainsUSD" class="value" style="color: #00bfff;">$ 0.00</div></div>
+        <div class="card"><h3>Total Prejuízos USD ($)</h3><div id="totalLossesUSD" class="value" style="color: #ff6347;">$ 0.00</div></div>
+        <div class="card"><h3>Taxa de Acerto (BRL)</h3><div id="taxaAcerto" class="value">0%</div></div>
+        <div class="card"><h3>Taxa de Acerto (USD)</h3><div id="taxaAcertoUSD" class="value" style="color: #00bfff;">0%</div></div>
+    </div>
+
+    <div class="main-layout">
+        <div class="left-col">
+            <section class="card" style="margin-bottom: 25px;"><h3 style="text-align: center;">Heatmap de Horários</h3><div id="heatmapContainer" class="heatmap-grid"></div></section>
+            <section class="card calendar-section">
+                <div class="calendar-header">
+                    <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+                        <h2 id="monthDisplay" class="editable-click" onclick="openDateModal()"></h2>
+                        <div id="monthProfitBadge" class="profit-badge">R$ 0,00</div>
+                        <div id="monthProfitBadgeUSD" class="profit-badge" style="border-color: #00bfff; color: #00bfff;">$ 0.00</div>
+                    </div>
+                </div>
+                <div class="calendar-grid-header"><div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div></div>
+                <div id="calendarDays" class="calendar-grid"></div>
+            </section>
+            <div class="streak-container" style="margin: 25px 0;">
+                <div id="winStreakCard" class="streak-card win-streak" style="display: none;">🔥 <span id="winStreakText"></span></div>
+                <div id="lossStreakCard" class="streak-card loss-streak" style="display: none;">⚠️ <span id="lossStreakText"></span></div>
+            </div>
+            <section class="card" style="margin-bottom: 25px;"><h3 style="text-align: center; color: var(--accent);">Performance por Sessão</h3><div id="sessionTableContainer"><table class="emotion-table"><thead><tr><th>Sessão</th><th>Trades</th><th>Win Rate</th><th>Resultado</th></tr></thead><tbody id="sessionTableBody"></tbody></table></div></section>
+            <section class="card" style="margin-bottom: 25px;"><h3 style="text-align: center; color: var(--accent);">Performance por Setup</h3><div id="setupTableContainer"><table class="emotion-table"><thead><tr><th>Setup</th><th>Trades</th><th>Win Rate</th><th>PF</th><th>Lucro Líquido</th></tr></thead><tbody id="setupTableBody"></tbody></table></div></section>
+        </div>
+        <aside class="sidebar">
+            <div class="card" style="margin-bottom: 15px;"><div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;"><h3 style="margin: 0; font-size:0.7rem;">Evolução Patrimonial</h3><select id="chartCurrencySelector" onchange="initLineChart()" style="background: #000; color: var(--accent); border: 1px solid var(--accent); font-size: 0.6rem; border-radius: 4px; padding: 2px;"><option value="BRL">Real (R$)</option><option value="USD">Dólar ($)</option></select></div><div style="height: 200px;"><canvas id="capitalChart"></canvas></div></div>
+            <div class="card" style="margin-bottom: 15px;"><h3 style="text-align:center; font-size:0.8rem;">Distribuição Carteira</h3><div style="height: 180px;"><canvas id="assetChart"></canvas></div></div>
+            <div class="card" style="margin-bottom: 15px;"><h3 style="text-align:center; font-size:0.8rem;">Análise Psicológica</h3><div style="height: 180px;"><canvas id="emotionChart"></canvas></div></div>
+            <div class="card" style="text-align: center;"><h3 style="margin-bottom: 15px; font-size: 0.7rem;">OPÇÕES</h3><button onclick="exportToPDF()" class="btn btn-action-red" style="margin-bottom: 10px;">📄 PDF REPORT</button><div style="display:flex; gap:5px;"><button onclick="exportToCSV()" class="btn-small" style="flex:1">CSV</button><button onclick="openConfirmModal()" class="btn-small btn-action-red" style="flex:1;">LIMPAR</button></div></div>
+        </aside>
+    </div>
+</div>
+
+<div id="walletModal" class="modal"><div class="modal-content card" style="max-width: 400px;"><span class="close" onclick="closeModal()">&times;</span><span class="add-wallet-btn" onclick="openAddWalletModal()">+</span><h3 style="text-align: center; color: var(--accent); margin-bottom: 20px;">MINHAS CARTEIRAS</h3><div id="walletCardsContainer" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;"></div></div></div>
+<div id="galleryModal" class="modal"><div class="modal-content card" style="max-width: 800px; width: 90%;"><span class="close" onclick="closeModal()">&times;</span><h3 style="text-align: center; color: var(--accent); margin-bottom: 20px;">GALERIA DE TRADES</h3><div id="galleryContainer" class="gallery-grid"></div></div></div>
+<div id="walletEditModal" class="modal"><div class="modal-content card" style="max-width: 320px; text-align: center; padding: 30px;"><h3 id="walletEditTitle" style="color: var(--accent); margin-bottom: 20px; font-size: 0.9rem;">EDITAR CARTEIRA</h3><input type="text" id="walletNameInput" placeholder="Nome da Carteira" style="width: 100%; padding: 12px; background: #000; border: 1px solid var(--accent); color: #fff; border-radius: 8px; margin-bottom: 20px; text-align: center; font-weight: 700;"><div id="editActions" style="display: flex; flex-direction: column; gap: 10px;"><button id="saveWalletBtn" class="btn" style="background: var(--green); color: #000;">SALVAR</button><button id="deleteWalletBtn" class="btn btn-action-red">EXCLUIR</button><button onclick="closeModal()" class="btn-small">CANCELAR</button></div></div></div>
+<div id="confirmWalletSaveModal" class="modal"><div class="modal-content card" style="max-width: 300px; text-align: center; padding: 30px; border: 2px solid var(--green);"><h3 style="color: var(--green); margin-bottom: 15px; font-size: 0.8rem; font-weight: 900;">CONFIRMAR ALTERAÇÃO</h3><p style="font-size: 0.75rem; color: #ccc; margin-bottom: 25px;">Deseja salvar as alterações?</p><div style="display: flex; flex-direction: column; gap: 10px;"><button id="finalSaveWalletBtn" class="btn" style="background: var(--green); color: #000;">SIM, SALVAR</button><button onclick="closeWalletConfirmModals()" class="btn-small">VOLTAR</button></div></div></div>
+<div id="confirmWalletDeleteModal" class="modal"><div class="modal-content card" style="max-width: 300px; text-align: center; padding: 30px; border: 2px solid var(--red);"><h3 style="color: var(--red); margin-bottom: 15px; font-size: 0.8rem; font-weight: 900;">⚠️ EXCLUIR CARTEIRA</h3><p style="font-size: 0.75rem; color: #ccc; margin-bottom: 25px;">Confirmar?</p><div style="display: flex; flex-direction: column; gap: 10px;"><button id="finalDeleteWalletBtn" class="btn btn-action-red">SIM, EXCLUIR</button><button onclick="closeWalletConfirmModals()" class="btn-small">CANCELAR</button></div></div></div>
+<div id="confirmModal" class="modal"><div class="modal-content card" style="max-width: 300px; text-align: center; padding: 30px; border: 2px solid var(--red);"><h3 style="color: var(--red); margin-bottom: 15px; font-size: 0.8rem; font-weight: 900;">⚠️ AVISO CRÍTICO</h3><p style="font-size: 0.75rem; color: #ccc; margin-bottom: 25px;">Apagar tudo?</p><div style="display: flex; flex-direction: column; gap: 10px;"><button onclick="clearAllData()" class="btn btn-action-red">SIM, LIMPAR</button><button onclick="closeModal()" class="btn-small">CANCELAR</button></div></div></div>
+<div id="detailsModal" class="modal">
+    <div class="modal-content card" style="max-width: 600px; padding: 25px;">
+        <span class="close" onclick="closeModal()">&times;</span><h3 id="modalTitle" style="text-align: center; margin-bottom: 20px;">Detalhes do Dia</h3><div id="modalBody" style="border-bottom: 1px solid #222;"></div><div id="modalFormContainer"><h4 style="text-align: center; color: var(--accent); font-size: 0.8rem; margin-bottom: 15px;">NOVO LANÇAMENTO</h4><form id="modalTradeForm"><input type="hidden" id="modalTradeDate"><div style="display: flex; gap: 10px; margin-bottom: 8px;"><select id="modalCurrency" style="flex: 1;"><option value="BRL">Real (R$)</option><option value="USD">Dólar ($)</option></select><select id="modalWalletSelect" required style="flex: 2;"><option value="" disabled selected>Selecionar Carteira</option></select></div><select id="modalEntryType" onchange="toggleModalFormFields()"><option value="Operação">Operação</option><option value="Aporte">Aporte (+)</option><option value="Saque">Saque (-)</option></select><div style="display: flex; gap: 10px;"><input type="number" id="modalTradeResult" placeholder="Resultado" step="0.01" required style="flex: 1;"><input type="number" id="modalTradeRisk" placeholder="Risco" step="0.01" style="flex: 1;"></div><div id="modalOpFields"><input type="number" id="modalTradeFees" placeholder="Taxas" step="0.01" value="0"><select id="modalTradeSetup"><option value="BOS">BOS</option><option value="ChoCh">ChoCh</option><option value="Order Block">Order Block</option><option value="Liquidez">Liquidez</option><option value="Outros">Outros</option></select><input type="file" id="modalTradeScreenshot" accept="image/*" style="margin-top:10px;"><select id="modalTradeTime" style="margin-top: 10px;"><option value="03h">Londres</option><option value="09h">NY</option><option value="20h">Ásia</option></select><select id="modalTradeEmotion"><option value="Calmo/Focado">Calmo</option><option value="Ansioso">Ansioso</option></select><input type="text" id="modalTradeNote" placeholder="Nota"></div><button type="submit" class="btn btn-submit">Salvar</button></form></div>
+    </div>
+</div>
+<div id="goalModal" class="modal"><div class="modal-content card" style="max-width: 320px; text-align: center;"><h3>META MENSAL</h3><input type="number" id="newGoalInput" style="width: 100%; padding: 12px; background: #000; border: 1px solid var(--accent); color: #fff; border-radius: 8px; margin: 15px 0; text-align: center;"><div style="display: flex; gap: 10px;"><button onclick="closeModal()" class="btn-small" style="flex: 1;">X</button><button onclick="saveMonthlyGoal()" class="btn" style="flex: 2; background: var(--accent); color: #fff;">SALVAR</button></div></div></div>
+<div id="dateModal" class="modal"><div class="modal-content card" style="max-width: 340px; padding: 30px; border: 2px solid var(--accent); background: #000;"><span class="close" onclick="closeModal()">&times;</span><h3 style="color: var(--accent); text-align: center;">Período</h3><div style="display: flex; flex-direction: column; gap: 15px;"><select id="selectMonth"></select><select id="selectYear"></select></div><button onclick="applyNewDate()" class="btn" style="width:100%; margin-top:20px;">CONFIRMAR</button></div></div>
+
+<script src="script.js"></script>
+</body>
+</html>
